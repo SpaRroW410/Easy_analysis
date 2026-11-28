@@ -1,3 +1,10 @@
+# easyanalysis 0.4.3
+
+- `span_header` now uses `gtsummary::all_stat_cols()` to pick the per-group
+  columns instead of building a `"stat_1":"stat_N"` range by hand.
+- `DESCRIPTION` declares `R (>= 4.1.0)` (the package uses the native pipe).
+- README: development-status note reflects that CI now runs on every push.
+
 # easyanalysis 0.4.2
 
 - Fixes found by the first real CI run against current `gtsummary` (2.x):

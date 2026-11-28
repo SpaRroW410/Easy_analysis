@@ -101,7 +101,7 @@ summary_table <- function(x = NULL,
   if (length(span_header) > 0) {
     table <- table |>
       gtsummary::modify_spanning_header(
-        c("stat_1":paste0("stat_", length(table[["table_body"]]) - 5)) ~ span_header
+        gtsummary::all_stat_cols() ~ span_header
       )
   }
 
