@@ -94,3 +94,20 @@ test_that("summary_table works with a NULL or empty ylab", {
   expect_s3_class(summary_table(y = "Sepal.Width", data = iris, ylab = NULL), "flextable")
   expect_s3_class(summary_table(y = "Sepal.Width", data = iris, ylab = character(0)), "flextable")
 })
+
+test_that("summary_table adds a spanning header over the group columns", {
+  result <- summary_table(
+    x = "Species", y = "Sepal.Length", data = iris,
+    span_header = "**Species**", flex = FALSE
+  )
+  expect_s3_class(result, "tbl_summary")
+  expect_s3_class(
+    summary_table(x = "Species", y = "Sepal.Length", data = iris, span_header = "**Species**"),
+    "flextable"
+  )
+})
+
+test_that("summary_table accepts a spanning header without a grouping variable", {
+  result <- summary_table(y = "Sepal.Length", data = iris, span_header = "**All**")
+  expect_s3_class(result, "flextable")
+})

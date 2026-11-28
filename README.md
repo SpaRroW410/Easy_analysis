@@ -63,7 +63,6 @@ document.
 
 ## Development status
 
-This is an early-stage personal project. The package has not yet been run
-through `R CMD check` or its `testthat` suite in an actual R environment as
-part of this renovation — see the note in the commit history / roadmap
-before relying on it in production.
+This is an early-stage personal project. Every push runs `R CMD check` and
+the `testthat` suite on Ubuntu and Windows (see the badge above). The Shiny
+app is not covered by automated tests yet, so check it by hand after changes.
