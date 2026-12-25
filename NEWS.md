@@ -4,6 +4,9 @@
   p-value, because gtsummary 2.x removed the `"aov"` test. They now use
   `oneway.test` with `var.equal = TRUE`, which is the same classic one-way
   ANOVA (identical p-values).
+- Fix: p-values came out `NA` (with no error) whenever `broom` was not
+  installed, because gtsummary computes them through `broom` but does not
+  require it. `broom (>= 1.0.8)` is now a dependency again.
 - Fix: group column headers showed unrounded percentages
   (e.g. `33.3333333333333%`); they are now rounded (`33%`).
 - The Shiny app now has automated tests (`shiny::testServer()`): upload,
