@@ -1,3 +1,16 @@
+# easyanalysis 0.4.4
+
+- Fix: with three or more groups, normally distributed variables got an `NA`
+  p-value, because gtsummary 2.x removed the `"aov"` test. They now use
+  `oneway.test` with `var.equal = TRUE`, which is the same classic one-way
+  ANOVA (identical p-values).
+- Fix: group column headers showed unrounded percentages
+  (e.g. `33.3333333333333%`); they are now rounded (`33%`).
+- The Shiny app now has automated tests (`shiny::testServer()`): upload,
+  table preview, labels, `.docx` download and error messages. It was also
+  smoke-tested end to end in a headless browser.
+- New tests check that every chosen test returns a p-value.
+
 # easyanalysis 0.4.3
 
 - `span_header` now uses `gtsummary::all_stat_cols()` to pick the per-group

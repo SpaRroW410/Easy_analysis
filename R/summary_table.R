@@ -23,7 +23,7 @@
 #'   Default `FALSE`.
 #' @param parametric Optional character vector of continuous variable names
 #'   (drawn from `y`) that should always use a parametric test
-#'   (`t.test`/`aov`), overriding the automatic normality check below.
+#'   (`t.test`/one-way ANOVA), overriding the automatic normality check below.
 #'   Default `NULL`.
 #' @param flex Logical. If `TRUE` (default), the result is converted to a
 #'   `flextable` object (via [gtsummary::as_flex_table()] with
@@ -36,7 +36,7 @@
 #' automatically based on normality, using the same Shapiro-Wilk logic as
 #' [check_normality()] but checked across *every* level of `x`: a variable
 #' counts as normal only if it passes (p > 0.05) in every group. Normal
-#' variables use `t.test` (two groups) or `aov` (three or more groups);
+#' variables use `t.test` (two groups) or a one-way ANOVA (three or more groups);
 #' non-normal variables use `wilcox.test` or `kruskal.test` respectively. Any
 #' variable named in `parametric` skips the normality check and always uses
 #' the parametric test - useful when Shapiro-Wilk is overly sensitive (e.g.
@@ -107,7 +107,9 @@ summary_table <- function(x = NULL,
 
   if (length(x) > 0) {
     table <- table |>
-      gtsummary::modify_header(gtsummary::all_stat_cols() ~ "**{level}**, N = {n} ({n*100/N}%)") |>
+      gtsummary::modify_header(
+        gtsummary::all_stat_cols() ~ "**{level}**, N = {n} ({gtsummary::style_percent(p)}%)"
+      ) |>
       gtsummary::add_overall() |>
       gtsummary::modify_header(stat_0 ~ "**Total**, N = {N}") |>
       gtsummary::modify_table_body(~ .x |> dplyr::relocate(stat_0, .after = dplyr::last_col()))
@@ -123,7 +125,12 @@ summary_table <- function(x = NULL,
     table <- if (is.null(tests)) {
       table |> gtsummary::add_p()
     } else {
-      table |> gtsummary::add_p(test = tests)
+      # gtsummary 2.x dropped "aov"; oneway.test with var.equal = TRUE is the
+      # same classic one-way ANOVA.
+      table |> gtsummary::add_p(
+        test = tests,
+        test.args = gtsummary::all_tests("oneway.test") ~ list(var.equal = TRUE)
+      )
     }
   }
 

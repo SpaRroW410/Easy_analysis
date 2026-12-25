@@ -111,3 +111,31 @@ test_that("summary_table accepts a spanning header without a grouping variable",
   result <- summary_table(y = "Sepal.Length", data = iris, span_header = "**All**")
   expect_s3_class(result, "flextable")
 })
+
+test_that("summary_table reports a p-value for every test it picks", {
+  iris2 <- droplevels(iris[iris$Species != "setosa", ])
+  cases <- list(
+    three_groups = summary_table("Species", c("Sepal.Width", "Sepal.Length"), iris,
+                                 p = TRUE, flex = FALSE),
+    two_groups = summary_table("Species", c("Sepal.Width", "Petal.Width"), iris2,
+                               p = TRUE, flex = FALSE),
+    forced = summary_table("Species", "Petal.Width", iris, p = TRUE,
+                           parametric = "Petal.Width", flex = FALSE)
+  )
+  for (tbl in cases) {
+    expect_false(anyNA(tbl$table_body$p.value[tbl$table_body$row_type == "label"]))
+  }
+})
+
+test_that("the three-or-more-group parametric test is the classic one-way ANOVA", {
+  tbl <- summary_table("Species", "Sepal.Width", iris, p = TRUE, parametric = "Sepal.Width",
+                       flex = FALSE)
+  anova_p <- summary(stats::aov(Sepal.Width ~ Species, iris))[[1]][["Pr(>F)"]][1]
+  expect_equal(unname(tbl$table_body$p.value[1]), anova_p)
+})
+
+test_that("group headers show rounded percentages", {
+  tbl <- summary_table("Species", "Sepal.Width", iris, flex = FALSE)
+  headers <- unlist(tbl$table_styling$header$label)
+  expect_true(any(grepl("N = 50 (33%)", headers, fixed = TRUE)))
+})

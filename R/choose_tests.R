@@ -2,7 +2,8 @@
 #'
 #' Internal helper used by [summary_table()] when `p = TRUE`. For every
 #' continuous variable in `y` (numeric with more than two distinct values),
-#' picks `t.test`/`aov` if the variable is normal in every group of `x` (or is
+#' picks `t.test`/`oneway.test` (classic one-way ANOVA) if the variable is
+#' normal in every group of `x` (or is
 #' listed in `parametric`), otherwise `wilcox.test`/`kruskal.test`, using the
 #' two-group or three-or-more-group variant according to the number of levels
 #' of `x`.
@@ -39,7 +40,7 @@ choose_tests <- function(x, y, data, parametric = NULL) {
   }
 
   test_name <- ifelse(normal,
-    if (n_groups > 2) "aov" else "t.test",
+    if (n_groups > 2) "oneway.test" else "t.test",
     if (n_groups > 2) "kruskal.test" else "wilcox.test"
   )
 
