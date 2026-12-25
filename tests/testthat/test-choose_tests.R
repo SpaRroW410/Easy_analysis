@@ -18,14 +18,14 @@ test_that("choose_tests returns NULL when no variable is continuous", {
   expect_null(choose_tests("g", c("f", "bin"), df))
 })
 
-test_that("choose_tests picks aov/kruskal.test for three or more groups", {
+test_that("choose_tests picks oneway.test/kruskal.test for three or more groups", {
   testthat::local_mocked_bindings(
     all_groups_normal = function(x, y, data, alpha = 0.05) c(a = TRUE, b = FALSE)
   )
 
   result <- choose_tests("g", c("a", "b"), grouped(3))
 
-  expect_equal(deparse(result[[1]]), "a ~ \"aov\"")
+  expect_equal(deparse(result[[1]]), "a ~ \"oneway.test\"")
   expect_equal(deparse(result[[2]]), "b ~ \"kruskal.test\"")
 })
 
@@ -51,5 +51,5 @@ test_that("choose_tests skips the normality check for parametric variables", {
   result <- choose_tests("g", c("a", "b"), grouped(3), parametric = "b")
 
   expect_equal(deparse(result[[1]]), "a ~ \"kruskal.test\"")
-  expect_equal(deparse(result[[2]]), "b ~ \"aov\"")
+  expect_equal(deparse(result[[2]]), "b ~ \"oneway.test\"")
 })

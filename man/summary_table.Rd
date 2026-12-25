@@ -45,7 +45,7 @@ Default \code{FALSE}.}
 
 \item{parametric}{Optional character vector of continuous variable names
 (drawn from \code{y}) that should always use a parametric test
-(\code{t.test}/\code{aov}), overriding the automatic normality check below.
+(\code{t.test}/one-way ANOVA), overriding the automatic normality check below.
 Default \code{NULL}.}
 
 \item{flex}{Logical. If \code{TRUE} (default), the result is converted to a
@@ -68,7 +68,7 @@ variable in \code{y} (numeric with more than two distinct values) is chosen
 automatically based on normality, using the same Shapiro-Wilk logic as
 \code{\link[=check_normality]{check_normality()}} but checked across \emph{every} level of \code{x}: a variable
 counts as normal only if it passes (p > 0.05) in every group. Normal
-variables use \code{t.test} (two groups) or \code{aov} (three or more groups);
+variables use \code{t.test} (two groups) or a one-way ANOVA (three or more groups);
 non-normal variables use \code{wilcox.test} or \code{kruskal.test} respectively. Any
 variable named in \code{parametric} skips the normality check and always uses
 the parametric test - useful when Shapiro-Wilk is overly sensitive (e.g.

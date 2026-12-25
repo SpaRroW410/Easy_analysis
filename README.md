@@ -37,7 +37,7 @@ summary_table(
   p = TRUE, ylab = lab_y, caption = "**Comparison**"
 )
 
-# p = TRUE picks t.test/aov vs. wilcox.test/kruskal.test per variable based on
+# p = TRUE picks t.test/one-way ANOVA vs. wilcox.test/kruskal.test per variable based on
 # a Shapiro-Wilk normality check across every group. Force Sepal.Width to a
 # parametric test regardless of that check:
 summary_table(
@@ -65,4 +65,4 @@ document.
 
 This is an early-stage personal project. Every push runs `R CMD check` and
 the `testthat` suite on Ubuntu and Windows (see the badge above). The Shiny
-app is not covered by automated tests yet, so check it by hand after changes.
+app's server logic is covered by `shiny::testServer()` tests.
