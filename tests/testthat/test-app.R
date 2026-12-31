@@ -16,10 +16,11 @@ test_that("the app builds a table from an uploaded CSV and downloads it as .docx
     session$setInputs(file = iris_upload())
     session$setInputs(x = "Species", y = c("Sepal.Width", "Sepal.Length"), p = TRUE,
                       mean = FALSE, parametric = NULL, caption = "", span_header = "")
-    session$setInputs(label_2 = "Sepal width")
+    session$setInputs(label_2 = "Sepal width", label_5 = "Iris species")
 
     expect_s3_class(table(), "flextable")
     expect_match(as.character(output$preview$html), "Sepal width")
+    expect_match(as.character(output$preview$html), "Iris species")
 
     docx <- output$download
     expect_true(file.exists(docx))

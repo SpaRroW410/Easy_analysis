@@ -139,3 +139,26 @@ test_that("group headers show rounded percentages", {
   headers <- unlist(tbl$table_styling$header$label)
   expect_true(any(grepl("N = 50 (33%)", headers, fixed = TRUE)))
 })
+
+span_headers <- function(tbl) {
+  h <- tbl$table_styling$spanning_header
+  unique(h$spanning_header[grepl("^stat_", h$column)])
+}
+
+test_that("a labelled group variable heads the group columns", {
+  tbl <- summary_table("Species", "Sepal.Width", iris,
+                       ylab = c(Species = "Iris species"), flex = FALSE)
+  expect_equal(span_headers(tbl), "Iris species")
+})
+
+test_that("an explicit span_header wins over the group label", {
+  tbl <- summary_table("Species", "Sepal.Width", iris, ylab = c(Species = "Iris species"),
+                       span_header = "Custom", flex = FALSE)
+  expect_equal(span_headers(tbl), "Custom")
+})
+
+test_that("no spanning header is added when the group variable has no label", {
+  tbl <- summary_table("Species", "Sepal.Width", iris,
+                       ylab = c(Sepal.Width = "Sepal width"), flex = FALSE)
+  expect_length(span_headers(tbl), 0)
+})

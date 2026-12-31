@@ -37,7 +37,8 @@ Variables not named keep their original name.}
 appended automatically.}
 
 \item{span_header}{Optional string used as a spanning header over the
-per-group statistic columns.}
+per-group statistic columns. If it is not given and \code{ylab} labels the
+group variable \code{x}, that label is used instead.}
 
 \item{mean}{Logical. If \code{TRUE}, continuous variables are summarized as
 mean \eqn{\pm} SD instead of the \code{gtsummary} default (median [IQR]).
