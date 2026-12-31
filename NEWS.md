@@ -1,3 +1,10 @@
+# easyanalysis 0.4.5
+
+- A label for the group variable `x` (through `ylab`, or the app's label
+  box) now shows as the spanning header over the group columns, unless a
+  `span_header` is given. Before, gtsummary never printed it, so the app's
+  label box for the group variable did nothing.
+
 # easyanalysis 0.4.4
 
 - Fix: with three or more groups, normally distributed variables got an `NA`

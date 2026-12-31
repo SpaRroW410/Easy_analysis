@@ -17,7 +17,8 @@
 #' @param caption Optional caption string. If non-empty, `", N = {N}"` is
 #'   appended automatically.
 #' @param span_header Optional string used as a spanning header over the
-#'   per-group statistic columns.
+#'   per-group statistic columns. If it is not given and `ylab` labels the
+#'   group variable `x`, that label is used instead.
 #' @param mean Logical. If `TRUE`, continuous variables are summarized as
 #'   mean \eqn{\pm} SD instead of the `gtsummary` default (median \[IQR\]).
 #'   Default `FALSE`.
@@ -78,6 +79,12 @@ summary_table <- function(x = NULL,
 
   for (v in intersect(names(ylab), names(data))) {
     Hmisc::label(data[[v]]) <- ylab[[v]]
+  }
+
+  # gtsummary never prints the group variable's own label, so show it over the
+  # group columns unless a spanning header was given.
+  if (length(span_header) == 0 && length(x) > 0 && x %in% names(ylab)) {
+    span_header <- ylab[[x]]
   }
 
   table <- data |>
