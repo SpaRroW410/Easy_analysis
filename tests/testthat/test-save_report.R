@@ -31,3 +31,53 @@ test_that("save_report rejects an empty list or a non-table", {
   expect_error(save_report(list(), path), "non-empty list")
   expect_error(save_report(list(a = iris), path), "not a flextable or gtsummary")
 })
+
+report_tables <- function() {
+  list(
+    "Sepal measures" = summary_table("Species", "Sepal.Width", iris, flex = FALSE,
+                                     ylab = c(Sepal.Width = "Sepal width")),
+    "Petal measures" = summary_table("Species", "Petal.Width", iris, flex = FALSE)
+  )
+}
+
+test_that("save_report writes an HTML report with every heading and table", {
+  path <- tempfile(fileext = ".html")
+  save_report(report_tables(), path)
+
+  html <- paste(readLines(path, warn = FALSE), collapse = "\n")
+  expect_match(html, "Sepal measures")
+  expect_match(html, "Petal measures")
+  expect_match(html, "Sepal width")
+})
+
+test_that("save_report writes a Markdown report with one pipe table per section", {
+  path <- tempfile(fileext = ".md")
+  save_report(report_tables(), path)
+
+  md <- readLines(path)
+  expect_equal(md[startsWith(md, "## ")], c("## Sepal measures", "## Petal measures"))
+  expect_equal(sum(grepl("^\\|:?-", md)), 2)
+  expect_true(any(grepl("Sepal width", md)))
+})
+
+test_that("Markdown export asks for gtsummary tables", {
+  path <- tempfile(fileext = ".md")
+  expect_error(save_report(list(summary_table(y = "Sepal.Width", data = iris)), path),
+               "flex = FALSE")
+})
+
+test_that("save_report writes a PDF when pagedown and Chrome are available", {
+  skip_if_not_installed("pagedown")
+  skip_if(inherits(try(pagedown::find_chrome(), silent = TRUE), "try-error"),
+          "Chrome is not available")
+  path <- tempfile(fileext = ".pdf")
+  save_report(report_tables(), path)
+
+  expect_true(file.size(path) > 0)
+  expect_identical(readBin(path, "raw", 4), charToRaw("%PDF"))
+})
+
+test_that("save_report checks the format", {
+  expect_error(save_report(report_tables(), tempfile(fileext = ".txt")), "`format` must be one of")
+  expect_error(save_report(report_tables()[[1]], tempfile(fileext = ".docx")), "non-empty list")
+})

@@ -2,33 +2,44 @@
 % Please edit documentation in R/save_report.R
 \name{save_report}
 \alias{save_report}
-\title{Save several summary tables into one Word report}
+\title{Save several summary tables into one report}
 \usage{
-save_report(tables, path)
+save_report(tables, path, format = tolower(tools::file_ext(path)))
 }
 \arguments{
-\item{tables}{A named list of tables. Each element is a \code{flextable} (as
-returned by \code{\link[=summary_table]{summary_table()}} with \code{flex = TRUE}) or a \code{gtsummary} table
-(with \code{flex = FALSE}). The names are used as the section headings; an
-unnamed or blank element gets "Table 1", "Table 2", and so on.}
+\item{tables}{A named list of tables. Each element is a \code{gtsummary} table
+(from \code{\link[=summary_table]{summary_table()}} with \code{flex = FALSE}) or a \code{flextable} (with
+\code{flex = TRUE}, the default). The names are used as the section headings;
+an unnamed or blank element gets "Table 1", "Table 2", and so on.}
 
-\item{path}{Path of the \code{.docx} file to write.}
+\item{path}{Path of the file to write.}
+
+\item{format}{One of \code{"docx"} (Word), \code{"html"}, \code{"pdf"} or \code{"md"}
+(Markdown). Defaults to the extension of \code{path}.}
 }
 \value{
 \code{path}, invisibly.
 }
 \description{
-Writes each table to a single \code{.docx} file, one after another, each under
-its own heading. Use it to collect the tables of an analysis, for example
-several calls to \code{\link[=summary_table]{summary_table()}}, into one document.
+Writes each table to a single file, one after another, each under its own
+heading. Use it to collect the tables of an analysis, for example several
+calls to \code{\link[=summary_table]{summary_table()}}, into one document.
+}
+\details{
+PDF is made by printing the HTML report with Chrome or Chromium, through the
+\code{pagedown} package; both must be installed. Markdown needs \code{gtsummary}
+tables (\code{flex = FALSE}), and Markdown tables cannot show spanning headers
+or footnotes, so those are left out.
 }
 \examples{
 tables <- list(
   "Sepal measures" = summary_table(x = "Species", y = c("Sepal.Width", "Sepal.Length"),
-                                   data = iris),
+                                   data = iris, flex = FALSE),
   "Petal measures" = summary_table(x = "Species", y = c("Petal.Width", "Petal.Length"),
-                                   data = iris, p = TRUE)
+                                   data = iris, p = TRUE, flex = FALSE)
 )
 save_report(tables, tempfile(fileext = ".docx"))
+save_report(tables, tempfile(fileext = ".html"))
+save_report(tables, tempfile(fileext = ".md"))
 
 }

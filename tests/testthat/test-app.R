@@ -18,7 +18,7 @@ test_that("the app builds a table from an uploaded CSV and downloads it as .docx
                       mean = FALSE, parametric = NULL, caption = "", span_header = "")
     session$setInputs(label_2 = "Sepal width", label_5 = "Iris species")
 
-    expect_s3_class(table(), "flextable")
+    expect_s3_class(table(), "gtsummary")
     expect_match(as.character(output$preview$html), "Sepal width")
     expect_match(as.character(output$preview$html), "Iris species")
 
@@ -75,5 +75,26 @@ test_that("the app collects several tables into one report", {
     text <- officer::docx_summary(officer::read_docx(output$download_report))$text
     expect_true(all(c("Sepal table", "Table 2") %in% text))
     expect_true(any(grepl("Petal.Width", text)))
+  })
+})
+
+test_that("the app downloads the table and the report in every text format", {
+  skip_if_not_installed("shiny")
+  app <- shiny::shinyAppDir(app_dir())
+
+  shiny::testServer(app, {
+    session$setInputs(file = iris_upload())
+    session$setInputs(x = "Species", y = "Sepal.Width", p = FALSE, mean = FALSE,
+                      parametric = NULL, caption = "", span_header = "")
+    session$setInputs(section_title = "Sepal table", add_to_report = 1)
+
+    session$setInputs(format = "html")
+    expect_match(paste(readLines(output$download), collapse = "\n"), "Sepal.Width")
+    expect_match(paste(readLines(output$download_report), collapse = "\n"), "Sepal table")
+
+    session$setInputs(format = "md")
+    md <- readLines(output$download_report)
+    expect_true("## Sepal table" %in% md)
+    expect_true(any(grepl("^\\|", md)))
   })
 })
