@@ -2,4 +2,5 @@
 
 export(check_normality)
 export(run_app)
+export(save_report)
 export(summary_table)

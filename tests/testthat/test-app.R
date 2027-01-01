@@ -53,3 +53,27 @@ test_that("the app rejects unsupported uploads with a readable message", {
     expect_error(data(), "Unsupported file type")
   })
 })
+
+test_that("the app collects several tables into one report", {
+  skip_if_not_installed("shiny")
+  app <- shiny::shinyAppDir(app_dir())
+
+  shiny::testServer(app, {
+    session$setInputs(file = iris_upload())
+    session$setInputs(x = "Species", y = "Sepal.Width", p = FALSE, mean = FALSE,
+                      parametric = NULL, caption = "", span_header = "")
+    session$setInputs(section_title = "Sepal table", add_to_report = 1)
+
+    session$setInputs(y = "Petal.Width", section_title = "")
+    session$setInputs(add_to_report = 2)
+    expect_equal(names(report()), c("Sepal table", "Table 2"))
+
+    session$setInputs(y = "Petal.Length")
+    session$setInputs(add_to_report = 3, remove_last = 1)
+    expect_equal(names(report()), c("Sepal table", "Table 2"))
+
+    text <- officer::docx_summary(officer::read_docx(output$download_report))$text
+    expect_true(all(c("Sepal table", "Table 2") %in% text))
+    expect_true(any(grepl("Petal.Width", text)))
+  })
+})

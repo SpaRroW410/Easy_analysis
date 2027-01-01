@@ -28,7 +28,14 @@ ui <- fluidPage(
       ),
       textInput("caption", "Caption (optional)"),
       textInput("span_header", "Spanning header (optional)"),
-      downloadButton("download", "Download .docx")
+      downloadButton("download", "Download this table (.docx)"),
+      hr(),
+      h4("Report"),
+      textInput("section_title", "Section title (optional)"),
+      actionButton("add_to_report", "Add this table to the report"),
+      uiOutput("report_contents"),
+      actionButton("remove_last", "Remove last table"),
+      downloadButton("download_report", "Download report (.docx)")
     ),
     mainPanel(
       uiOutput("preview")
@@ -128,6 +135,40 @@ server <- function(input, output, session) {
     filename = function() paste0("summary_table_", Sys.Date(), ".docx"),
     content = function(file) {
       flextable::save_as_docx(table(), path = file)
+    }
+  )
+
+  # Tables collected for the multi-table report, named by section title.
+  report <- reactiveVal(list())
+
+  observeEvent(input$add_to_report, {
+    tables <- report()
+    title <- trimws(input$section_title %||% "")
+    if (!nzchar(title)) title <- paste("Table", length(tables) + 1)
+    tables[[length(tables) + 1]] <- table()
+    names(tables)[length(tables)] <- title
+    report(tables)
+    updateTextInput(session, "section_title", value = "")
+  })
+
+  observeEvent(input$remove_last, {
+    tables <- report()
+    if (length(tables) > 0) report(tables[-length(tables)])
+  })
+
+  output$report_contents <- renderUI({
+    tables <- report()
+    if (length(tables) == 0) {
+      return(helpText("No tables added yet."))
+    }
+    tags$ol(lapply(names(tables), tags$li))
+  })
+
+  output$download_report <- downloadHandler(
+    filename = function() paste0("report_", Sys.Date(), ".docx"),
+    content = function(file) {
+      validate(need(length(report()) > 0, "Add at least one table to the report first."))
+      easyanalysis::save_report(report(), file)
     }
   )
 }
