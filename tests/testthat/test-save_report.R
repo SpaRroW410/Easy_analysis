@@ -70,6 +70,17 @@ test_that("save_report writes a PDF when pagedown and Chrome are available", {
   skip_if_not_installed("pagedown")
   skip_if(inherits(try(pagedown::find_chrome(), silent = TRUE), "try-error"),
           "Chrome is not available")
+  # Keep Chrome's own temp files inside R's session temp dir, which R removes,
+  # so R CMD check finds no leftovers.
+  chrome_tmp <- file.path(tempdir(), "chrome")
+  dir.create(chrome_tmp, showWarnings = FALSE)
+  old_tmpdir <- Sys.getenv("TMPDIR", unset = NA)
+  Sys.setenv(TMPDIR = chrome_tmp)
+  on.exit({
+    if (is.na(old_tmpdir)) Sys.unsetenv("TMPDIR") else Sys.setenv(TMPDIR = old_tmpdir)
+    unlink(chrome_tmp, recursive = TRUE)
+  }, add = TRUE)
+
   path <- tempfile(fileext = ".pdf")
   save_report(report_tables(), path)
 
