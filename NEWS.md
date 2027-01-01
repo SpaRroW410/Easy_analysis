@@ -1,3 +1,17 @@
+# easyanalysis 0.6.0
+
+- `save_report()` can now write HTML, PDF and Markdown as well as Word,
+  picked from the file extension or the new `format` argument. PDF is made by
+  printing the HTML report with Chrome or Chromium (through the optional
+  `pagedown` package). Markdown needs gtsummary tables (`flex = FALSE`) and
+  leaves out spanning headers and footnotes, which Markdown tables can't show.
+- The web app has a "Download format" choice (Word, HTML, PDF, Markdown) that
+  applies to both the single-table and the report download. The single-table
+  download now also goes through `save_report()`, so it gets a heading (the
+  section title, or "Summary table").
+- `knitr` is now a direct dependency (gtsummary needs it for Markdown but only
+  suggests it).
+
 # easyanalysis 0.5.0
 
 - New `save_report()`: writes several tables (from `summary_table()`) into

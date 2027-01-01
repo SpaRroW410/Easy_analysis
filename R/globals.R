@@ -7,3 +7,6 @@ utils::globalVariables(c("Variable", "p.value", "stat_0", "label", "."))
 # in Imports so it is always installed, and referenced here so R CMD check
 # sees it used.
 broom_is_used <- function() broom::tidy
+
+# Same for knitr, which gtsummary::as_kable() needs for Markdown export.
+knitr_is_used <- function() knitr::kable

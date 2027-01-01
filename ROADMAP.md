@@ -36,7 +36,8 @@ tests are in place. Still to do: `pkgdown` site, `styler` / pre-commit.
 **Status: first scaffold done** (`run_app()`, `inst/app/app.R`): upload, variable
 selection, preview, single-table `.docx` download. Variable labels done in 0.4.0. Automated `testServer()` tests and a headless
 browser smoke test in 0.4.4. A labelled group variable now heads its columns
-(0.4.5). Multi-table Word reports in 0.5.0. Still to do: PDF/HTML export, Docker/shinyapps.io deployment.
+(0.4.5). Multi-table Word reports in 0.5.0; HTML, PDF and Markdown export in 0.6.0.
+Still to do: Docker/shinyapps.io deployment.
 
 Build the app the user originally envisioned, as a new `app/` directory
 that depends on this package rather than duplicating its logic:

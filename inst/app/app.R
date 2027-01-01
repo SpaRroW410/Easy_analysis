@@ -28,14 +28,18 @@ ui <- fluidPage(
       ),
       textInput("caption", "Caption (optional)"),
       textInput("span_header", "Spanning header (optional)"),
-      downloadButton("download", "Download this table (.docx)"),
+      radioButtons("format", "Download format",
+                   choices = c("Word" = "docx", "HTML" = "html", "PDF" = "pdf",
+                               "Markdown" = "md"),
+                   inline = TRUE),
+      downloadButton("download", "Download this table"),
       hr(),
       h4("Report"),
       textInput("section_title", "Section title (optional)"),
       actionButton("add_to_report", "Add this table to the report"),
       uiOutput("report_contents"),
       actionButton("remove_last", "Remove last table"),
-      downloadButton("download_report", "Download report (.docx)")
+      downloadButton("download_report", "Download report")
     ),
     mainPanel(
       uiOutput("preview")
@@ -119,7 +123,8 @@ server <- function(input, output, session) {
         caption = input$caption,
         span_header = if (nzchar(input$span_header)) input$span_header else NULL,
         mean = isTRUE(input$mean),
-        parametric = input$parametric
+        parametric = input$parametric,
+        flex = FALSE
       ),
       error = function(e) {
         validate(need(FALSE, paste("Could not build the table:", conditionMessage(e))))
@@ -128,13 +133,29 @@ server <- function(input, output, session) {
   })
 
   output$preview <- renderUI({
-    flextable::htmltools_value(table())
+    flextable::htmltools_value(easyanalysis:::as_report_flextable(table()))
   })
 
+  format <- reactive(input$format %||% "docx")
+
+  # Writes through save_report(); an error (e.g. no Chrome for PDF) is shown
+  # to the user before the download fails.
+  save_tables <- function(tables, file) {
+    tryCatch(
+      easyanalysis::save_report(tables, file, format = format()),
+      error = function(e) {
+        showNotification(conditionMessage(e), type = "error", duration = NULL)
+        stop(e)
+      }
+    )
+  }
+
   output$download <- downloadHandler(
-    filename = function() paste0("summary_table_", Sys.Date(), ".docx"),
+    filename = function() paste0("summary_table_", Sys.Date(), ".", format()),
     content = function(file) {
-      flextable::save_as_docx(table(), path = file)
+      title <- trimws(input$section_title %||% "")
+      save_tables(stats::setNames(list(table()), if (nzchar(title)) title else "Summary table"),
+                  file)
     }
   )
 
@@ -165,10 +186,10 @@ server <- function(input, output, session) {
   })
 
   output$download_report <- downloadHandler(
-    filename = function() paste0("report_", Sys.Date(), ".docx"),
+    filename = function() paste0("report_", Sys.Date(), ".", format()),
     content = function(file) {
       validate(need(length(report()) > 0, "Add at least one table to the report first."))
-      easyanalysis::save_report(report(), file)
+      save_tables(report(), file)
     }
   )
 }
