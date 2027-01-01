@@ -1,3 +1,13 @@
+# easyanalysis 0.5.0
+
+- New `save_report()`: writes several tables (from `summary_table()`) into
+  one Word document, each under its own heading.
+- The web app can build a multi-table report: "Add this table to the
+  report" collects the current table (with an optional section title),
+  "Remove last table" takes one back off, and "Download report (.docx)"
+  saves them all in one document.
+- `officer` is now a direct dependency.
+
 # easyanalysis 0.4.5
 
 - A label for the group variable `x` (through `ylab`, or the app's label

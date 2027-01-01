@@ -45,6 +45,15 @@ summary_table(
   p = TRUE, parametric = "Sepal.Width"
 )
 
+# Save several tables into one Word report, each under its own heading
+save_report(
+  list(
+    "Sepal measures" = summary_table(x = "Species", y = c("Sepal.Width", "Sepal.Length"), data = iris),
+    "Petal measures" = summary_table(x = "Species", y = c("Petal.Width", "Petal.Length"), data = iris)
+  ),
+  "report.docx"
+)
+
 # Check normality of each variable within the first level of a grouping variable
 check_normality(x = "Species", y = c("Sepal.Width", "Sepal.Length"), data = iris)
 ```
@@ -59,7 +68,8 @@ easyanalysis::run_app()
 
 Upload a `.csv`/`.xlsx`/`.xls` file, choose a group variable and outcome
 variables, optionally relabel them, set the options, preview the table and download it as a Word
-document.
+document. To put several tables in one document, add each to the report and
+download the report.
 
 ## Development status
 
